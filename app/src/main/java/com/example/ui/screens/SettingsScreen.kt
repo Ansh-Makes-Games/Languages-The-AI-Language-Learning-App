@@ -49,52 +49,6 @@ fun SettingsScreen(
                 }
                 Divider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(bottom = 12.dp))
             }
-            // 1. Theme Configuration Panel
-            item {
-                Text(
-                    text = "Aesthetic Styles Theme Selection",
-                    fontWeight = FontWeight.Black,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ThemeOptionChip(
-                        name = "Classic Mint",
-                        isSelected = userConfig.selectedTheme == "classic",
-                        modifier = Modifier.weight(1f).testTag("theme_classic"),
-                        onClick = { viewModel.updateTheme("classic") }
-                    )
-                    ThemeOptionChip(
-                        name = "Cyber Obsidian",
-                        isSelected = userConfig.selectedTheme == "cyber",
-                        modifier = Modifier.weight(1f).testTag("theme_cyber"),
-                        onClick = { viewModel.updateTheme("cyber") }
-                    )
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ThemeOptionChip(
-                        name = "Earth Sage",
-                        isSelected = userConfig.selectedTheme == "earth",
-                        modifier = Modifier.weight(1f).testTag("theme_earth"),
-                        onClick = { viewModel.updateTheme("earth") }
-                    )
-                    ThemeOptionChip(
-                        name = "Slate Grey",
-                        isSelected = userConfig.selectedTheme == "slate",
-                        modifier = Modifier.weight(1f).testTag("theme_slate"),
-                        onClick = { viewModel.updateTheme("slate") }
-                    )
-                }
-            }
 
             // 2. Accessibility Suite Settings
             item {

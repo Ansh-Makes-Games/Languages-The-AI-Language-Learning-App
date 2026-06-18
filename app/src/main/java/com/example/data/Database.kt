@@ -21,7 +21,8 @@ data class UserConfig(
     val selectedHumanLang: String = "Spanish",
     val selectedProgLang: String = "Python",
     val geminiApiKey: String = "",
-    val isGeminiEnabled: Boolean = false
+    val isGeminiEnabled: Boolean = false,
+    val darkModeOption: String = "system" // system, dark, light
 )
 
 @Entity(tableName = "lesson_state", primaryKeys = ["courseId", "unitId", "lessonId"])
@@ -183,7 +184,7 @@ interface LeaderboardDao {
         Achievement::class,
         LeaderboardUser::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

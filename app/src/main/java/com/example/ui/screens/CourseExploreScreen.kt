@@ -48,6 +48,7 @@ fun CourseExploreScreen(
                 Text("Explore Courses 🚀", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             }
             Divider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(bottom = 16.dp))
+
             // Search Input Block
             OutlinedTextField(
                 value = searchFilter,
@@ -111,7 +112,10 @@ fun CourseExploreScreen(
                             badge = if (isActive) "ACTIVE 🎓" else "CEFR A1-C2",
                             icon = Icons.Default.Language,
                             isSelected = isActive,
-                            onClick = { viewModel.changeHumanLanguage(lang) }
+                            onClick = { 
+                                viewModel.changeHumanLanguage(lang)
+                                onNavigateBack()
+                            }
                         )
                     }
                 }
@@ -138,7 +142,10 @@ fun CourseExploreScreen(
                             badge = if (isActive) "ACTIVE ⚡" else "Full Syllabus",
                             icon = Icons.Default.Code,
                             isSelected = isActive,
-                            onClick = { viewModel.changeProgrammingLanguage(lang) }
+                            onClick = { 
+                                viewModel.changeProgrammingLanguage(lang)
+                                onNavigateBack()
+                            }
                         )
                     }
                 }

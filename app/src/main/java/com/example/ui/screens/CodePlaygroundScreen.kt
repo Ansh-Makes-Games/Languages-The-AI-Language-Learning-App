@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.LanguageViewModel
 import com.example.engine.CodeSimulator
+import kotlinx.coroutines.launch
 
 @Composable
 fun CodePlaygroundScreen(
@@ -29,6 +30,10 @@ fun CodePlaygroundScreen(
 ) {
     val userConfig by viewModel.userConfig.collectAsState()
     val savedProjects by viewModel.savedProjects.collectAsState()
+
+    val scope = rememberCoroutineScope()
+    var aiRefactorExplanationState by remember { mutableStateOf<String?>(null) }
+    var isLoadingAiRefactorExplanation by remember { mutableStateOf(false) }
 
     val currentLang = userConfig.selectedProgLang
 
@@ -299,6 +304,84 @@ fun CodePlaygroundScreen(
                                         label = { Text("$k = $safeV", fontFamily = FontFamily.Monospace, color = Color(0xFF60A5FA)) }
                                     )
                                 }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // AI Companion Analysis & Review Panel
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.25f)),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("AI Code Companion Analysis 🧠", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                        }
+                        
+                        Spacer(modifier = Modifier.height(12.dp))
+                        
+                        if (isLoadingAiRefactorExplanation) {
+                            Box(modifier = Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text("AI Coach assembles & refactors...", style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                        } else if (aiRefactorExplanationState != null) {
+                            Text(
+                                aiRefactorExplanationState!!,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Button(
+                                onClick = { aiRefactorExplanationState = null },
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.outline)
+                            ) {
+                                Text("Clear Analysis")
+                            }
+                        } else {
+                            Text(
+                                "Request the AI Companion to compile, analyze, refactor, and explain style recommendations for your code sandbox script.",
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.padding(bottom = 12.dp)
+                            )
+                            Button(
+                                onClick = {
+                                    isLoadingAiRefactorExplanation = true
+                                    scope.launch {
+                                        val prompt = """
+                                            Analyze the following code snippet and execution output.
+                                            Tell me if there are bugs, suggest high-quality software style updates, and explain the performance characteristics.
+                                            
+                                            Language: $currentLang
+                                            Source Code:
+                                            $editorCode
+                                            
+                                            Console Run Output:
+                                            $consoleOutput
+                                        """.trimIndent()
+                                        aiRefactorExplanationState = com.example.engine.GeminiGenerator.generateContent(
+                                            apiKey = userConfig.geminiApiKey.ifBlank { com.example.BuildConfig.GEMINI_API_KEY },
+                                            systemInstruction = "You are an elite developer developer-architect and expert compiler educator. Give crisp, precise, elegant reviews and suggested optimized code versions.",
+                                            prompt = prompt
+                                        )
+                                        isLoadingAiRefactorExplanation = false
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth().testTag("ai_explain_code_btn")
+                            ) {
+                                Text("Analyze & Refactor Code 🧠", fontWeight = FontWeight.Bold)
                             }
                         }
                     }

@@ -37,7 +37,8 @@ class MainActivity : ComponentActivity() {
             LanguagesTheme(
                 selectedTheme = userConfig.selectedTheme,
                 isDyslexicMode = userConfig.isDyslexicMode,
-                textScale = userConfig.textScale
+                textScale = userConfig.textScale,
+                darkModeOption = userConfig.darkModeOption
             ) {
                 // Stack-based state router
                 var screenStack by remember { mutableStateOf<List<AppScreen>>(listOf(AppScreen.Dashboard)) }

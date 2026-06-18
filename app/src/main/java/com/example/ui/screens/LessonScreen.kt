@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.example.LanguageViewModel
 import com.example.engine.ExerciseType
 import com.example.engine.LessonExercise
+import kotlinx.coroutines.launch
 
 @Composable
 fun LessonScreen(
@@ -38,6 +39,16 @@ fun LessonScreen(
     val selectedWordOrderList by viewModel.selectedWordOrderList.collectAsState()
     val isAnswerChecked by viewModel.isAnswerChecked.collectAsState()
     val feedbackMessage by viewModel.feedbackMessage.collectAsState()
+
+    val userConfig by viewModel.userConfig.collectAsState()
+    val scope = rememberCoroutineScope()
+    var aiExplanationState by remember { mutableStateOf<String?>(null) }
+    var isLoadingAiExplanation by remember { mutableStateOf(false) }
+
+    LaunchedEffect(exerciseIndex) {
+        aiExplanationState = null
+        isLoadingAiExplanation = false
+    }
 
     val lesson = activeLesson ?: return
 
@@ -204,6 +215,69 @@ fun LessonScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodyMedium
                         )
+                        
+                        Divider(modifier = Modifier.padding(vertical = 12.dp))
+                        
+                        if (isLoadingAiExplanation) {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().padding(8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Text("AI Coach is analyzing...", style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                        } else if (aiExplanationState != null) {
+                            Column {
+                                Text(
+                                    text = "AI Deep Coaching Explanation 🧠",
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = aiExplanationState!!,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        } else {
+                            Button(
+                                onClick = {
+                                    isLoadingAiExplanation = true
+                                    scope.launch {
+                                        val promptText = """
+                                            Analyze this educational exercise and explain precisely why the selected answer is correct or incorrect, and provide helpful learning mnemonics.
+                                            
+                                            Lesson Title: ${lesson.title}
+                                            Question Prompt: ${currentExercise.prompt}
+                                            Context (Code or Phrase): ${currentExercise.context}
+                                            All Available Options: ${currentExercise.options.joinToString(", ")}
+                                            User selected answer: ${if (currentExercise.type == ExerciseType.WORD_ORDER) selectedWordOrderList.joinToString(" ") else userAnswers.joinToString(", ")}
+                                            Result Status: ${if (isCorrect) "CORRECT" else "INCORRECT"}
+                                        """.trimIndent()
+                                        
+                                        aiExplanationState = com.example.engine.GeminiGenerator.generateContent(
+                                            apiKey = userConfig.geminiApiKey.ifBlank { com.example.BuildConfig.GEMINI_API_KEY },
+                                            systemInstruction = "You are an elite, world-class linguistic professor and programming compiler educator. Give incredibly precise, concise, and clear coaching feedback.",
+                                            prompt = promptText
+                                        )
+                                        isLoadingAiExplanation = false
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.secondary,
+                                    contentColor = MaterialTheme.colorScheme.onSecondary
+                                ),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.fillMaxWidth().testTag("ai_explain_lesson_btn")
+                            ) {
+                                Text("Ask AI Coach to Explain 🧠", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
                     }
                 }
 

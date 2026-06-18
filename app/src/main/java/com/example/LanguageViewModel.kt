@@ -83,8 +83,21 @@ class LanguageViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             // Seed user config if none exists
             val existingConfig = userDao.getUserConfig()
+            val defaultKey = try {
+                com.example.BuildConfig.GEMINI_API_KEY
+            } catch (e: java.lang.Exception) {
+                ""
+            }
             if (existingConfig == null) {
-                userDao.saveUserConfig(UserConfig())
+                userDao.saveUserConfig(UserConfig(
+                    geminiApiKey = defaultKey,
+                    isGeminiEnabled = defaultKey.isNotBlank()
+                ))
+            } else if (existingConfig.geminiApiKey.isBlank() && defaultKey.isNotBlank()) {
+                userDao.saveUserConfig(existingConfig.copy(
+                    geminiApiKey = defaultKey,
+                    isGeminiEnabled = true
+                ))
             }
 
             // Seed Quests

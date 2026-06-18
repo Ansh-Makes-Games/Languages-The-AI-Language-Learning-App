@@ -1,0 +1,6 @@
+{
+  "name": "Languages",
+  "description": "A comprehensive living and programming language learning platform with extensive offline human and coding language training.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
